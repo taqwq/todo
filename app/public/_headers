@@ -1,0 +1,16 @@
+# 画面（静的なファイル）の応答に付ける見出し（Workers Static Assets の _headers）。tochikanri と同じ考え方。
+# Content-Security-Policy: 外部への通信を禁止する（書体も自分のところから配る）。
+/*
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Cross-Origin-Opener-Policy: same-origin
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: same-origin
+
+# 画面の入口と Service Worker は保存させない（新しい版がすぐ届くように）
+/
+  Cache-Control: no-store
+/index.html
+  Cache-Control: no-store
+/sw.js
+  Cache-Control: no-store

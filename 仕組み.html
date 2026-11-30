@@ -1,0 +1,206 @@
+<title>todo の仕組み</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+1+Code:wght@400;500&display=swap">
+<style>
+/* 文字が主役の読み物。白地に1書体、色は「今日」を示す1色だけ。図は線と文字で描く。 */
+:root {
+  --bg: #ffffff;
+  --fg: #26232e;
+  --sub: #716d84;
+  --line: #ebe9f0;
+  --line2: #c9c5d6;
+  --accent: #6a55c8;
+  --font: "M PLUS 1 Code", "BIZ UDGothic", "Hiragino Sans", "Yu Gothic", sans-serif;
+  color-scheme: light;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 13px/22px var(--font);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 80px;
+}
+@media (min-width: 720px) {
+  body {
+    padding-left: max(32px, env(safe-area-inset-left, 0px));
+    padding-right: max(32px, env(safe-area-inset-right, 0px));
+  }
+}
+main { max-width: 760px; display: grid; gap: 56px; }
+header, section { display: grid; gap: 16px; min-width: 0; }
+h1, h2 { font-size: 14px; font-weight: 500; margin: 0; line-height: 22px; }
+p { margin: 0; max-width: 40em; }
+.sub { color: var(--sub); }
+
+figure { margin: 0; min-width: 0; }
+.scroll { overflow-x: auto; }
+figure svg { display: block; max-width: 100%; height: auto; }
+figcaption { color: var(--sub); margin-top: 10px; max-width: 40em; }
+
+svg text { font-family: var(--font); }
+.bx { fill: var(--bg); stroke: var(--line2); stroke-width: 1; }
+.bx.hl { stroke: var(--accent); }
+.ln { stroke: var(--sub); stroke-width: 1; fill: none; }
+.ln.dash { stroke-dasharray: 4 3; }
+.ln.hl { stroke: var(--accent); }
+.ahp { fill: var(--sub); }
+.ahp.hl { fill: var(--accent); }
+.k { font-size: 11px; fill: var(--sub); }
+.e { font-size: 13px; fill: var(--fg); }
+.t { font-size: 12px; fill: var(--fg); }
+.h { font-size: 13px; font-weight: 500; fill: var(--fg); }
+.lb { font-size: 11px; fill: var(--sub); }
+.dim { fill: var(--sub); }
+.a { fill: var(--accent); }
+.tree { stroke: var(--line2); stroke-width: 1; }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px 0; }
+.two > div { border-left: 1px solid var(--line); padding: 0 16px; display: grid; gap: 6px; align-content: start; }
+.two h3 { font-size: 13px; font-weight: 500; margin: 0; }
+
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 16px 8px 0; border-bottom: 1px solid var(--line); }
+th { font-weight: 500; color: var(--sub); }
+</style>
+
+<main>
+  <header>
+    <h1>todo の仕組み</h1>
+    <p class="sub">2026-11-30 時点の設計です。文章の版は 設計.md にあります。</p>
+  </header>
+
+  <section>
+    <h2>1. 全体の形</h2>
+    <p>入れたものはすべてタスクになり、どれか1つのリストに入ります。リストは自由に作れて、バケットリストや観たい映画もその1つです。何段階かに分かれるものは、タスクの下にサブタスクを付けます。日付を付けたものは、その日になると「今日」に集まります。</p>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 700 360" role="img" aria-label="ショートカットから入れたものはインボックスに入る。リストはインボックス、バケットリスト、観たい映画の3つ。日付が今日までの2件が今日に集まる">
+          <defs>
+            <marker id="ah1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahp" d="M0,0 L8,4 L0,8 z"/></marker>
+            <marker id="ah1a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahp hl" d="M0,0 L8,4 L0,8 z"/></marker>
+          </defs>
+
+          <rect class="bx" x="20" y="16" width="200" height="40"/>
+          <text class="e" x="120" y="41" text-anchor="middle">iPhone のショートカット</text>
+          <line class="ln" x1="120" y1="56" x2="120" y2="90" marker-end="url(#ah1)"/>
+          <text class="lb" x="128" y="78">1行送る</text>
+
+          <text class="h" x="20" y="112">インボックス</text>
+          <text class="t" x="20" y="140">履修登録の締切を確かめる</text>
+          <text class="t" x="20" y="166">駅前の喫茶店に行く</text>
+
+          <text class="h" x="250" y="112">バケットリスト</text>
+          <text class="t dim" x="250" y="140">富士山に登る</text>
+          <text class="lb" x="445" y="140" text-anchor="end">8/12 完了</text>
+          <text class="t" x="250" y="166">オーロラを見る</text>
+          <line class="tree" x1="256" y1="174" x2="256" y2="218"/>
+          <text class="t" x="266" y="192">休みの日を決める</text>
+          <text class="t" x="266" y="218">航空券の値段を調べる</text>
+          <text class="lb a" x="445" y="218" text-anchor="end">11/30</text>
+
+          <text class="h" x="480" y="112">観たい映画</text>
+          <text class="t" x="480" y="140">Stalker</text>
+          <text class="lb" x="680" y="140" text-anchor="end">12/6</text>
+          <text class="t" x="480" y="166">Paris, Texas</text>
+          <text class="lb a" x="680" y="166" text-anchor="end">12/1</text>
+
+          <line class="ln hl" x1="430" y1="226" x2="430" y2="270" marker-end="url(#ah1a)"/>
+          <line class="ln hl" x1="665" y1="174" x2="665" y2="270" marker-end="url(#ah1a)"/>
+          <text class="lb a" x="560" y="250" text-anchor="middle">日付が今日まで</text>
+
+          <rect class="bx hl" x="20" y="274" width="660" height="72"/>
+          <text class="k a" x="36" y="294">今日（12/1）</text>
+          <text class="t" x="36" y="316">航空券の値段を調べる</text>
+          <text class="lb" x="664" y="316" text-anchor="end">昨日から</text>
+          <text class="t" x="36" y="336">Paris, Texas</text>
+          <text class="lb" x="664" y="336" text-anchor="end">今日</text>
+        </svg>
+      </div>
+      <figcaption>今日が 12/1 の例です。Stalker は日付が 12/6 なので、まだ「今日」には出ません。インボックスの2件は日付がないので出ません。毎朝、リストに移すか日付を付けます。富士山のように完了したものは、リストの下に完了日つきで残ります。</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>2. 毎朝と日曜にやること</h2>
+    <div class="two">
+      <div>
+        <h3>毎朝</h3>
+        <p>「今日」を見て、上から片づけます。</p>
+        <p>インボックスに溜まったものは、リストに移すか、日付を付けるか、消します。</p>
+      </div>
+      <div>
+        <h3>日曜</h3>
+        <p>リストを1つずつ眺めて、来週やるものに日付を付けます。</p>
+        <p>日付のないタスクは「今日」に出てこないので、週に1回はこうして目を通します。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. iPhone、PC、圏外</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 700 350" role="img" aria-label="PC、iPhone のショートカット、iPhone のアプリが、Cloudflare Access を通って Worker と D1 につながる。iPhone のアプリは最後に読み込んだ中身を保存しておき、圏外ではそれを表示する">
+          <defs><marker id="ah3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ahp" d="M0,0 L8,4 L0,8 z"/></marker></defs>
+          <rect class="bx" x="20" y="20" width="170" height="50"/>
+          <text class="k" x="32" y="39">PC のブラウザ</text>
+          <text class="e" x="32" y="58">見る・書く</text>
+          <rect class="bx" x="20" y="110" width="170" height="50"/>
+          <text class="k" x="32" y="129">iPhone のショートカット</text>
+          <text class="e" x="32" y="148">インボックスに送る</text>
+          <rect class="bx" x="20" y="200" width="170" height="50"/>
+          <text class="k" x="32" y="219">iPhone のアプリ</text>
+          <text class="e" x="32" y="238">見る・書く</text>
+          <line class="ln" x1="190" y1="45" x2="225" y2="45"/>
+          <line class="ln" x1="190" y1="135" x2="225" y2="135"/>
+          <line class="ln" x1="190" y1="225" x2="225" y2="225"/>
+          <line class="ln" x1="225" y1="45" x2="225" y2="225"/>
+          <line class="ln" x1="225" y1="135" x2="256" y2="135" marker-end="url(#ah3)"/>
+          <rect class="bx" x="260" y="110" width="130" height="50"/>
+          <text class="k" x="272" y="129">Cloudflare Access</text>
+          <text class="e" x="272" y="148">本人か確かめる</text>
+          <line class="ln" x1="390" y1="135" x2="436" y2="135" marker-end="url(#ah3)"/>
+          <rect class="bx" x="440" y="110" width="100" height="50"/>
+          <text class="k" x="452" y="129">Worker</text>
+          <text class="e" x="452" y="148">API</text>
+          <line class="ln" x1="540" y1="135" x2="586" y2="135" marker-end="url(#ah3)"/>
+          <rect class="bx" x="590" y="110" width="100" height="50"/>
+          <text class="k" x="602" y="129">D1</text>
+          <text class="e" x="602" y="148">データ</text>
+          <line class="ln" x1="80" y1="250" x2="80" y2="286" marker-end="url(#ah3)"/>
+          <text class="lb" x="74" y="273" text-anchor="end">保存</text>
+          <line class="ln dash" x1="130" y1="290" x2="130" y2="254" marker-end="url(#ah3)"/>
+          <text class="lb" x="136" y="273">圏外では表示</text>
+          <rect class="bx" x="20" y="290" width="170" height="50"/>
+          <text class="k" x="32" y="309">iPhone に保存したデータ</text>
+          <text class="e" x="32" y="328">最後に読み込んだ中身</text>
+        </svg>
+      </div>
+      <figcaption>どこから使っても、まず Cloudflare Access で本人かどうかを確かめてから、データを読み書きします。ショートカットは、あらかじめ入れておいたサービストークン（ID と秘密の値の組）で Access を通ります。iPhone のアプリは最後に読み込んだ中身を保存しておき、圏外ではそれを表示します。圏外のあいだは書き込めません。</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>4. 前の設計から減らしたもの</h2>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>前の設計</th><th>今の設計</th><th>減らせた理由</th></tr></thead>
+        <tbody>
+          <tr><td>リストの項目、プロジェクト、タスクの3種類</td><td>タスクとサブタスク</td><td>オーロラの下に、そのままサブタスクを付ければ済む</td></tr>
+          <tr><td>状態が6つ</td><td>完了したかどうかだけ</td><td>インボックスはリストの1つにした。返事待ちは「返事を確かめる」に日付を付ければいい。日付がなければ「いつか」と同じ。やめたものは消す</td></tr>
+          <tr><td>やる日と締切の2つ</td><td>日付1つ</td><td>締切はメモに書き、それより前の日を日付にする</td></tr>
+          <tr><td>繰り返しが2種類</td><td>毎日・毎週・毎月の1種類</td><td>「済ませてから3日ごと」は使う場面が少ない</td></tr>
+          <tr><td>見直しが3つの間隔と専用の画面</td><td>毎朝と日曜だけ</td><td>リストを眺めれば済む</td></tr>
+          <tr><td>画面が5つ</td><td>今日とリストの2つ</td><td></td></tr>
+          <tr><td>横の分け方</td><td>なし</td><td>1か月使ってから、入れたタスクを数えて決める。分野ごとにリストを作るだけで済むかもしれない</td></tr>
+          <tr><td>目標の段を作るかどうか</td><td>決めなくてよくなった</td><td>段そのものがなくなった</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub">最初の版には、通知、圏外での書き込み、締切の欄、状態、ラベル、入力欄での略記、ドラッグでの並べ替え、カレンダーとの連携を入れません。使ってみて足りないと分かったら足します。</p>
+  </section>
+</main>

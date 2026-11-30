@@ -1,0 +1,11 @@
+{
+  // Workers ランタイムで動くコード（API）
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["es2024"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "types": ["./worker-configuration.d.ts"]
+  },
+  "include": ["src/worker/**/*.ts", "src/shared/**/*.ts"]
+}
