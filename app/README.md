@@ -4,7 +4,7 @@
 
 - 住所: https://todo.taqwq2.workers.dev
 - D1: `todo`（database_id は wrangler.jsonc）
-- Access: Zero Trust → Access コントロール → アプリケーション →「todo - Cloudflare Workers」。ポリシーは「taq」（許可）と「todo のショートカット」（サービス認証、どのサービストークンでも可）。Cookie の SameSite は Lax。
+- Access: Zero Trust → Access コントロール → アプリケーション →「todo - Cloudflare Workers」。ポリシーは「taq（todo）」（許可、持ち1年）と「todo のショートカット」（サービス認証、どのサービストークンでも可）。アプリの持ちも1年。Cookie の SameSite は Lax。
 - Worker の secret: `ACCESS_TEAM_DOMAIN`（`https://proud-limit-31b0.cloudflareaccess.com`）、`ACCESS_AUD`（上のアプリの AUD タグ）。どちらも秘密ではないが、tochikanri に合わせて secret にしてある。
 
 ## 手元で動かす
