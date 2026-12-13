@@ -1,11 +1,11 @@
 # todo（アプリ）
 
-設計は [../設計.md](../設計.md)、見た目は見本 [../画面の3案.html](../画面の3案.html) の B。構成は tochikanri と同じ（Cloudflare Workers に画面と API を1つで配る。React＋Vite＋TypeScript、Hono＋zod、D1、Cloudflare Access）。
+設計は [../docs/設計.md](../docs/設計.md)、見た目は見本 [../docs/画面の3案.html](../docs/画面の3案.html) の B。構成は tochikanri と同じ（Cloudflare Workers に画面と API を1つで配る。React＋Vite＋TypeScript、Hono＋zod、D1、Cloudflare Access）。
 
-- 住所: https://todo.taqwq2.workers.dev
+- 住所: https://todo.<サブドメイン>.workers.dev
 - D1: `todo`（database_id は wrangler.jsonc）
 - Access: Zero Trust → Access コントロール → アプリケーション →「todo - Cloudflare Workers」。ポリシーは「taq（todo）」（許可、持ち1年）と「todo のショートカット」（サービス認証、どのサービストークンでも可）。アプリの持ちも1年。Cookie の SameSite は Lax。
-- Worker の secret: `ACCESS_TEAM_DOMAIN`（`https://proud-limit-31b0.cloudflareaccess.com`）、`ACCESS_AUD`（上のアプリの AUD タグ）。どちらも秘密ではないが、tochikanri に合わせて secret にしてある。
+- Worker の secret: `ACCESS_TEAM_DOMAIN`（`https://<チーム名>.cloudflareaccess.com`）、`ACCESS_AUD`（上のアプリの AUD タグ）。どちらも秘密ではないが、tochikanri に合わせて secret にしてある。
 
 ## 手元で動かす
 
@@ -41,12 +41,12 @@ npm run deploy
 
 ## AI から使う口（MCP）
 
-`https://todo.taqwq2.workers.dev/mcp`（src/worker/mcp.ts）。道具は today・all・search・add・complete。
+`https://todo.<サブドメイン>.workers.dev/mcp`（src/worker/mcp.ts）。道具は today・all・search・add・complete。
 ログインは Access の「マネージド OAuth」（Zero Trust → Access コントロール → アプリケーション → todo → 追加設定 → OAuth）。戻り先として claude.ai と claude.com の `/api/mcp/auth_callback` と localhost を許している。
 
 - claude.ai：設定 → コネクタ →「カスタムコネクタを追加」で、URL に上の住所を入れて追加し、「連携」を押す。Access のログイン（メールのコード）が出るので通す。スマホの Claude アプリにも同じコネクタが出る。
-- Claude Code：`claude mcp add --transport http todo https://todo.taqwq2.workers.dev/mcp` のあと、Claude Code の中で `/mcp` → todo → Authenticate。ブラウザで Access のログインが出る。
-- サービストークンで通す場合：`claude mcp add --transport http todo https://todo.taqwq2.workers.dev/mcp --header "CF-Access-Client-Id: <ID>" --header "CF-Access-Client-Secret: <Secret>"`。
+- Claude Code：`claude mcp add --transport http todo https://todo.<サブドメイン>.workers.dev/mcp` のあと、Claude Code の中で `/mcp` → todo → Authenticate。ブラウザで Access のログインが出る。
+- サービストークンで通す場合：`claude mcp add --transport http todo https://todo.<サブドメイン>.workers.dev/mcp --header "CF-Access-Client-Id: <ID>" --header "CF-Access-Client-Secret: <Secret>"`。
 
 ## iPhone のショートカット「todo に追加」の作り方
 
@@ -60,7 +60,7 @@ npm run deploy
 
 4. ショートカット App →「＋」→ 名前を「todo に追加」にする。
 5. 「アクションを追加」→「入力を要求」を足す。種類は「テキスト」、プロンプトは「todo に追加」。
-6. 「URL の内容を取得」を足し、URL に `https://todo.taqwq2.workers.dev/api/add` を入れる。「表示を増やす」を押して:
+6. 「URL の内容を取得」を足し、URL に `https://todo.<サブドメイン>.workers.dev/api/add` を入れる。「表示を増やす」を押して:
    - 方法: POST
    - ヘッダ: 「新規ヘッダを追加」を2回。キー `CF-Access-Client-Id` に 3 の Client ID、キー `CF-Access-Client-Secret` に 3 の Client Secret を貼る。
    - 本文を要求: JSON。「新規フィールドを追加」→「テキスト」、キーは `title`、値は 5 の「指定された入力」を選ぶ。
