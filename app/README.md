@@ -1,6 +1,6 @@
 # todo（アプリ）
 
-設計は [../docs/設計.md](../docs/設計.md)、見た目は見本 [../docs/画面の3案.html](../docs/画面の3案.html) の B。構成は tochikanri と同じ（Cloudflare Workers に画面と API を1つで配る。React＋Vite＋TypeScript、Hono＋zod、D1、Cloudflare Access）。
+設計は [../docs/設計.md](../docs/設計.md)、見た目は見本 `../docs/画面の3案.html` の B。構成は tochikanri と同じ（Cloudflare Workers に画面と API を1つで配る。React＋Vite＋TypeScript、Hono＋zod、D1、Cloudflare Access）。
 
 - 住所: https://todo.<サブドメイン>.workers.dev
 - D1: `todo`（database_id は wrangler.jsonc）

@@ -34,5 +34,5 @@ app/
   src/worker/   API・ログイン・MCP（Hono + zod、Cloudflare Workers）
   src/shared/   画面と Worker で共有する型、日付、繰り返し
   migrations/   D1 の表
-docs/           設計と、見た目を決めるときに作った見本の画面
+docs/           設計と、決めたことの記録
 ```
